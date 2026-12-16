@@ -1,12 +1,12 @@
 {
   "id": "./",
-  "name": "公車到站",
-  "short_name": "公車",
+  "name": "我的公車",
+  "short_name": "我的公車",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1720",
-  "theme_color": "#0a74d1",
+  "background_color": "#F2F4F3",
+  "theme_color": "#F2F4F3",
   "icons": [
     {
       "src": "icons/app-192.png",
@@ -19,38 +19,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "汐止國小",
-      "url": "./xizhi/",
-      "icons": [
-        {
-          "src": "icons/xizhi-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "連興街口",
-      "url": "./lianxing/",
-      "icons": [
-        {
-          "src": "icons/lianxing-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "南港展覽館",
-      "url": "./nangang/",
-      "icons": [
-        {
-          "src": "icons/nangang-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
   ]
 }

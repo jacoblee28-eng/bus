@@ -1,5 +1,5 @@
 // 先用網路，沒網路才用快取，確保畫面永遠是最新版本
-var C = 'bus-v1';
+var C = 'bus-v2';
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {
