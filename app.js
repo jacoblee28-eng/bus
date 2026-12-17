@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   var KEY = 'busdash.cfg.v1', LAST = 'busdash.last.v2';
-  var REFRESH_MS = 60000;          // 每 60 秒更新一次
-  var AUTO_STOP_MS = 3 * 60000;     // 打開 3 分鐘後停止自動更新，省 TDX 免費額度
+  // 只在打開畫面、回到畫面、按重新整理時更新，不自動定時更新（省 TDX 免費額度）
+  var BACK_MS = 30000;              // 離開不到 30 秒又回來，就不重查
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -113,7 +113,7 @@
   }
   function sigOf() { return JSON.stringify(allSections()); }
 
-  var reqNo = 0, lastOk = 0, activeSince = Date.now(), retryTimer = null;
+  var reqNo = 0, lastOk = 0, retryTimer = null;
   function showMeta(j, fromCache) {
     var t = hhmm(Date.now() - (j.dataAge || 0) * 1000 - (fromCache || 0) * 1000);
     var msg = t + ' 更新';
@@ -121,8 +121,7 @@
     else if (j.limited === 'rate') msg += ' · 查詢有點頻繁，稍等會自動更新';
     else if (j.limited === 'daily') msg += ' · 今天的免費查詢次數用完了，明天恢復';
     else if (j.limited === 'monthly') msg += ' · 本月的免費查詢次數用完了';
-    else if (Date.now() - activeSince > AUTO_STOP_MS) msg += ' · 已暫停自動更新，按右上角更新';
-    else msg += ' · 每分鐘自動更新';
+    else msg += ' · 按右上角可重新整理';
     $('#meta').textContent = msg;
   }
 
@@ -144,7 +143,7 @@
         lastOk = Date.now();
         showMeta(j, 0);
         try { localStorage.setItem(LAST, JSON.stringify({ t: lastOk, sig: sig, j: j })); } catch (e) {}
-        if (j.warming || j.limited === 'rate') scheduleRetry();
+        if (j.warming) scheduleRetry();   // 只有第一次整理路線時，1 分鐘後自動再查一次
       })
       .catch(function (e) {
         if (my !== reqNo) return;
@@ -171,15 +170,11 @@
     renderCards(null, 0, false);
   }
 
-  $('#reload').addEventListener('click', function () { activeSince = Date.now(); refresh(); });
-  setInterval(function () {
-    if (document.visibilityState === 'visible' && !$('#settings').classList.contains('show') &&
-        Date.now() - activeSince <= AUTO_STOP_MS) refresh();
-  }, REFRESH_MS);
+  $('#reload').addEventListener('click', function () { refresh(); });
+  // 從別的 App 切回來，算是重新進入畫面
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState !== 'visible') return;
-    activeSince = Date.now();
-    if (Date.now() - lastOk > 20000) refresh();
+    if (document.visibilityState !== 'visible' || $('#settings').classList.contains('show')) return;
+    if (Date.now() - lastOk > BACK_MS) refresh();
   });
   $('#content').addEventListener('click', function (e) {
     if (e.target.closest('#addstop')) openSettings(true);
@@ -316,7 +311,7 @@
       draft.pages = draft.pages.filter(function (p) { return p.name && p.sections.length; });
       cfg = draft; saveCfg(cfg);
       $('#settings').classList.remove('show');
-      activeSince = Date.now(); showCached(); refresh(); return;
+      showCached(); refresh(); return;
     }
     if (act === 'edit') { editing[pi] = !editing[pi]; }
     if (act === 'find') { runFind(key); return; }
